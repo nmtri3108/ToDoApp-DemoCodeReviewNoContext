@@ -52,8 +52,32 @@ body {
 }
 
 .task-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   padding: 0.5rem 0;
   border-bottom: 1px solid #e2e8f0;
+}
+
+.task-list li label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.task-list li.task-completed {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.delete-btn {
+  background: #ef4444;
+  border: none;
+  color: white;
+  padding: 0.3rem 0.65rem;
+  border-radius: 5px;
+  cursor: pointer;
 }
 
 #root {

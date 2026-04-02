@@ -19,10 +19,7 @@ export default function App() {
       return;
     }
 
-    const exists = tasks.some(
-      //FR-01.3(Case-insensitive check)
-      (task) => task.text === trimmed,
-    );
+    const exists = tasks.some((task) => task.text === trimmed);
 
     if (exists) {
       setError("This task already exists.");
@@ -38,6 +35,17 @@ export default function App() {
     setTasks((prev) => [...prev, newTask]);
     setError("");
     setInput("");
+  }
+
+  const toggleTask = (id) => {
+    const taskIndex = tasks.findIndex((t) => t.id === id);
+    if (taskIndex > -1) {
+      tasks[taskIndex].completed = !tasks[taskIndex].completed;
+      setTasks([...tasks]);
+    }
+  };
+  function deleteTask(id) {
+    setTasks((prev) => prev.filter((task) => task.id !== id));
   }
 
   return (
@@ -62,7 +70,19 @@ export default function App() {
 
       <ul className="task-list">
         {tasks.map((task) => (
-          <li key={task.id}>{task.text}</li>
+          <li key={task.id} className={task.completed ? "task-completed" : ""}>
+            <label>
+              <input
+                type="checkbox"
+                checked={task.completed}
+                onChange={() => toggleTask(task.id)}
+              />
+              <span>{task.text}</span>
+            </label>
+            <button className="delete-btn" onClick={() => deleteTask(task.id)}>
+              Delete
+            </button>
+          </li>
         ))}
       </ul>
     </main>
