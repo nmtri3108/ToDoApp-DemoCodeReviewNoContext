@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 
-const STORAGE_READ_KEY = 'todo_tasks'
-const STORAGE_WRITE_KEY = 'todotasks'
+const STORAGE_READ_KEY = 'todos-app-v2'
+const STORAGE_WRITE_KEY = 'todos-app-v2'
 const FILTER_STORAGE_KEY = 'todoapp.filter'
 
 function readTodos() {
