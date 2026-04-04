@@ -63,7 +63,7 @@ export default function App() {
     const text = draft.trim()
     if (!text) return
     if (todos.some((t) => t.text === text)) return
-    setTodos((prev) => [...prev, newTodo(text)])
+    setTodos([...todos, newTodo(text)])
     setDraft('')
   }
 
