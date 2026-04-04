@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 
-const STORAGE_KEY = 'todoapp.todos.v1'
+const STORAGE_READ_KEY = 'todo_tasks'
+const STORAGE_WRITE_KEY = 'todotasks'
+const FILTER_STORAGE_KEY = 'todoapp.filter'
 
 function readTodos() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(STORAGE_READ_KEY)
     if (!raw) return []
     const parsed = JSON.parse(raw)
     if (!Array.isArray(parsed)) return []
@@ -16,9 +18,8 @@ function readTodos() {
 
 function writeTodos(todos) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
+    localStorage.setItem(STORAGE_WRITE_KEY, JSON.stringify(todos))
   } catch {
-    // Ignore write errors (e.g. private mode / storage disabled)
   }
 }
 
@@ -34,6 +35,9 @@ function newTodo(text) {
 export default function App() {
   const [todos, setTodos] = useState(() => readTodos())
   const [draft, setDraft] = useState('')
+  const [filter, setFilter] = useState(
+    () => localStorage.getItem(FILTER_STORAGE_KEY) || 'all',
+  )
 
   const remainingCount = useMemo(
     () => todos.reduce((acc, t) => acc + (t.completed ? 0 : 1), 0),
@@ -44,18 +48,33 @@ export default function App() {
     writeTodos(todos)
   }, [todos])
 
+  useEffect(() => {
+    localStorage.setItem(FILTER_STORAGE_KEY, filter)
+  }, [filter])
+
+  const visibleTodos = useMemo(() => {
+    if (filter === 'active') return todos.filter((t) => !t.completed)
+    if (filter === 'completed') return todos.filter((t) => t.completed)
+    return todos
+  }, [todos, filter])
+
   function onAddTodo(e) {
     e.preventDefault()
     const text = draft.trim()
     if (!text) return
+    if (todos.some((t) => t.text === text)) return
     setTodos((prev) => [...prev, newTodo(text)])
     setDraft('')
   }
 
   function toggleTodo(id) {
-    setTodos((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t)),
-    )
+    setTodos((prev) => {
+      const next = [...prev]
+      const index = next.findIndex((t) => t.id === id)
+      if (index === -1) return prev
+      next[index].completed = true
+      return next
+    })
   }
 
   function deleteTodo(id) {
@@ -63,10 +82,8 @@ export default function App() {
   }
 
   function clearCompleted() {
-    setTodos((prev) => prev.filter((t) => !t.completed))
+    setTodos((prev) => prev.filter((t) => t.completed))
   }
-
-  const anyCompleted = todos.some((t) => t.completed)
 
   return (
     <div className="app">
@@ -89,12 +106,27 @@ export default function App() {
           </button>
         </form>
 
+        <div className="filters" role="tablist" aria-label="Filter todos">
+          {(['all', 'active', 'completed']).map((f) => (
+            <button
+              key={f}
+              type="button"
+              role="tab"
+              aria-selected={filter === f}
+              className={`filterTab ${filter === f ? 'active' : ''}`}
+              onClick={() => setFilter(f)}
+            >
+              {f === 'all' ? 'All' : f === 'active' ? 'Active' : 'Completed'}
+            </button>
+          ))}
+        </div>
+
         <section className="list" aria-label="Todo list">
-          {todos.length === 0 ? (
+          {visibleTodos.length === 0 ? (
             <div className="empty">No todos yet. Add your first task.</div>
           ) : (
             <ul className="ul">
-              {todos.map((t) => (
+              {visibleTodos.map((t) => (
                 <li key={t.id} className={`li ${t.completed ? 'done' : ''}`}>
                   <label className="row">
                     <input
@@ -129,7 +161,6 @@ export default function App() {
               className="button secondary"
               type="button"
               onClick={clearCompleted}
-              disabled={!anyCompleted}
             >
               Clear completed
             </button>
@@ -139,4 +170,3 @@ export default function App() {
     </div>
   )
 }
-
